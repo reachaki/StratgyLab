@@ -1,0 +1,278 @@
+from __future__ import annotations
+
+from dataclasses import dataclass, field
+from typing import Any
+
+
+@dataclass(frozen=True, slots=True)
+class BlockDefinition:
+    block_type: str
+    category: str
+    label: str
+    description: str
+    default_params: dict[str, Any] = field(default_factory=dict)
+    color: str = "#6f7782"
+    icon: str = "□"
+
+
+BLOCK_CATALOG: dict[str, BlockDefinition] = {
+    "trigger.start": BlockDefinition(
+        "trigger.start",
+        "Triggers",
+        "Start",
+        "The beginning of the strategy flow. Use it to make a rule always active.",
+        {},
+        "#334155",
+        "▶",
+    ),
+    "trigger.recurring_deposit": BlockDefinition(
+        "trigger.recurring_deposit",
+        "Triggers",
+        "Deposit Day",
+        "True on a recurring schedule. Connect it to Enter Long for DCA-style buying.",
+        {"frequency": "monthly", "include_first": True, "enabled": True},
+        "#334155",
+        "$",
+    ),
+    "indicator.price": BlockDefinition(
+        "indicator.price",
+        "Indicators",
+        "Price",
+        "Uses a price column such as close, open, high, or low.",
+        {"field": "close"},
+        "#1769aa",
+        "P",
+    ),
+    "indicator.volume": BlockDefinition(
+        "indicator.volume",
+        "Indicators",
+        "Volume",
+        "Uses the volume column when present. Falls back to zeros if unavailable.",
+        {"field": "volume"},
+        "#1769aa",
+        "V",
+    ),
+    "indicator.sma": BlockDefinition(
+        "indicator.sma",
+        "Indicators",
+        "SMA",
+        "Simple moving average of the selected price field.",
+        {"window": 50, "field": "close"},
+        "#1769aa",
+        "S",
+    ),
+    "indicator.ema": BlockDefinition(
+        "indicator.ema",
+        "Indicators",
+        "EMA",
+        "Exponentially weighted moving average.",
+        {"window": 50, "field": "close"},
+        "#1769aa",
+        "E",
+    ),
+    "indicator.rsi": BlockDefinition(
+        "indicator.rsi",
+        "Indicators",
+        "RSI",
+        "Relative Strength Index. Common thresholds are 30 and 70.",
+        {"window": 14, "field": "close"},
+        "#1769aa",
+        "R",
+    ),
+    "indicator.macd": BlockDefinition(
+        "indicator.macd",
+        "Indicators",
+        "MACD",
+        "MACD line, signal line, or histogram.",
+        {"fast": 12, "slow": 26, "signal": 9, "line": "hist"},
+        "#1769aa",
+        "M",
+    ),
+    "indicator.bollinger": BlockDefinition(
+        "indicator.bollinger",
+        "Indicators",
+        "Bollinger Bands",
+        "Upper, middle, or lower Bollinger Band.",
+        {"window": 20, "num_std": 2.0, "line": "upper"},
+        "#1769aa",
+        "B",
+    ),
+    "indicator.donchian": BlockDefinition(
+        "indicator.donchian",
+        "Indicators",
+        "Donchian Channel",
+        "Highest high or lowest low over a lookback window.",
+        {"window": 55, "line": "upper"},
+        "#1769aa",
+        "D",
+    ),
+    "indicator.atr": BlockDefinition(
+        "indicator.atr",
+        "Indicators",
+        "ATR",
+        "Average True Range, a simple volatility measure used for risk and filters.",
+        {"window": 14},
+        "#1769aa",
+        "A",
+    ),
+    "condition.compare": BlockDefinition(
+        "condition.compare",
+        "Conditions",
+        "Compare",
+        "Compares two indicators or an indicator and a constant.",
+        {"left": "price", "operator": ">", "right": "sma"},
+        "#7a5195",
+        "?",
+    ),
+    "condition.crossover": BlockDefinition(
+        "condition.crossover",
+        "Conditions",
+        "Crossover",
+        "True only when one series crosses above or below another.",
+        {"left": "fast_sma", "right": "slow_sma", "direction": "above"},
+        "#7a5195",
+        "X",
+    ),
+    "condition.percent_from_average": BlockDefinition(
+        "condition.percent_from_average",
+        "Conditions",
+        "Price % From Average",
+        "True when price is a chosen percent above or below its moving average.",
+        {"field": "close", "average_type": "sma", "window": 20, "direction": "above", "threshold_pct": 3.0},
+        "#7a5195",
+        "%",
+    ),
+    "condition.price_breakout": BlockDefinition(
+        "condition.price_breakout",
+        "Conditions",
+        "Price Breakout",
+        "True when close breaks above a prior high channel or below a prior low channel.",
+        {"window": 55, "direction": "above"},
+        "#7a5195",
+        "↗",
+    ),
+    "condition.volume_spike": BlockDefinition(
+        "condition.volume_spike",
+        "Conditions",
+        "Volume Spike",
+        "True when volume is much higher than its recent average.",
+        {"window": 20, "multiplier": 2.0},
+        "#7a5195",
+        "!",
+    ),
+    "logic.and": BlockDefinition(
+        "logic.and",
+        "Logic",
+        "AND",
+        "Requires all child conditions to be true.",
+        {},
+        "#ef7c12",
+        "&",
+    ),
+    "logic.or": BlockDefinition(
+        "logic.or",
+        "Logic",
+        "OR",
+        "Requires at least one child condition to be true.",
+        {},
+        "#ef7c12",
+        "|",
+    ),
+    "logic.not": BlockDefinition(
+        "logic.not",
+        "Logic",
+        "NOT",
+        "Inverts a condition. True becomes false; false becomes true.",
+        {},
+        "#ef7c12",
+        "¬",
+    ),
+    "logic.if_then_else": BlockDefinition(
+        "logic.if_then_else",
+        "Logic",
+        "IF / THEN / ELSE",
+        "Branch a condition into true and false paths. Connect TRUE to one action and ELSE to another.",
+        {},
+        "#ef7c12",
+        "IF",
+    ),
+    "logic.wait_bars": BlockDefinition(
+        "logic.wait_bars",
+        "Logic",
+        "Wait X Bars",
+        "Delays a condition by a fixed number of bars before continuing the flow.",
+        {"bars": 3},
+        "#ef7c12",
+        "⏱",
+    ),
+    "action.enter_long": BlockDefinition(
+        "action.enter_long",
+        "Actions",
+        "Enter Long",
+        "Sets the target position to a positive long exposure.",
+        {"size": 1.0},
+        "#0f7b6c",
+        "L",
+    ),
+    "action.enter_short": BlockDefinition(
+        "action.enter_short",
+        "Actions",
+        "Enter Short",
+        "Sets the target position to a negative short exposure.",
+        {"size": 1.0},
+        "#0f7b6c",
+        "S",
+    ),
+    "action.exit": BlockDefinition(
+        "action.exit",
+        "Actions",
+        "Exit Position",
+        "Flattens the current position.",
+        {},
+        "#0f7b6c",
+        "0",
+    ),
+    "risk.position_size": BlockDefinition(
+        "risk.position_size",
+        "Risk Management",
+        "Position Size",
+        "Caps absolute exposure created by actions.",
+        {"max_size": 1.0},
+        "#b42318",
+        "%",
+    ),
+    "risk.stop_loss": BlockDefinition(
+        "risk.stop_loss",
+        "Risk Management",
+        "Stop Loss",
+        "Exits when price moves against the entry by the selected percentage.",
+        {"pct": 5.0},
+        "#b42318",
+        "SL",
+    ),
+    "risk.take_profit": BlockDefinition(
+        "risk.take_profit",
+        "Risk Management",
+        "Take Profit",
+        "Exits when price moves in favor of the entry by the selected percentage.",
+        {"pct": 10.0},
+        "#b42318",
+        "TP",
+    ),
+    "risk.trailing_stop": BlockDefinition(
+        "risk.trailing_stop",
+        "Risk Management",
+        "Trailing Stop",
+        "Trails the best price seen since entry and exits after a reversal.",
+        {"pct": 7.0},
+        "#b42318",
+        "TS",
+    ),
+}
+
+
+def catalog_by_category() -> dict[str, list[BlockDefinition]]:
+    grouped: dict[str, list[BlockDefinition]] = {}
+    for definition in BLOCK_CATALOG.values():
+        grouped.setdefault(definition.category, []).append(definition)
+    return grouped

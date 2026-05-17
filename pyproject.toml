@@ -1,0 +1,17 @@
+[build-system]
+requires = ["setuptools>=68"]
+build-backend = "setuptools.build_meta"
+
+[project]
+name = "strategy-lab"
+version = "0.1.0"
+description = "Visual trading strategy builder and validation app."
+requires-python = ">=3.10"
+dependencies = [
+  "fastapi",
+  "numpy",
+  "pandas",
+  "pydantic",
+  "uvicorn[standard]",
+  "yfinance",
+]
